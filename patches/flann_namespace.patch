@@ -1,0 +1,14 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4571a0e4..8031048f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -359,6 +359,9 @@ else()
+   if(NOT (${FLANN_LIBRARY_TYPE} MATCHES ${PCL_FLANN_REQUIRED_TYPE}) AND NOT (${PCL_FLANN_REQUIRED_TYPE} MATCHES "DONTCARE"))
+     message(FATAL_ERROR "Flann was selected with ${PCL_FLANN_REQUIRED_TYPE} but found as ${FLANN_LIBRARY_TYPE}")
+   endif()
++  if (TARGET flann::flann AND NOT TARGET FLANN::FLANN)
++    add_library(FLANN::FLANN ALIAS flann::flann)
++  endif()
+ endif()
+ 
+ find_package(nanoflann 1.4.2 QUIET)
