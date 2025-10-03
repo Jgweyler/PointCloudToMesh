@@ -32,13 +32,17 @@ message (STATUS "PCL Install Folder: ${PCL_INSTALLATION_FOLDER}")
 message (STATUS "PCL Patch file: ${PCL_PATCH_FLANN_NAMESPACE_PATH}")
 ###########################################
 
+
+##########################
+# PCL
+##########################
 include(ExternalProject)
 ExternalProject_Add(
     pcl
     GIT_REPOSITORY ${PCL_REPO}
     GIT_TAG ${PCL_VERSION}
     GIT_SHALLOW TRUE
-    SOURCE_DIR=${PCL_SOURCE_FOLDER}
+    SOURCE_DIR ${PCL_SOURCE_FOLDER}
     BINARY_DIR ${PCL_BUILD_FOLDER}
     PREFIX ${PCL_PREFIX_FOLDER}
     PATCH_COMMAND ${CMAKE_COMMAND} -P ${CMAKE_SOURCE_DIR}/cmake/pcl_patch.cmake
@@ -51,8 +55,20 @@ ExternalProject_Add(
 )
 
 ##########################
+# Argument Parser
+##########################
+add_library(
+    argument_parser
+    ${PROJECT_SOURCE_DIR}/src/argument_parser/argument_parser.cpp
+)
 
-#Create the target for the executable
+target_include_directories(
+    argument_parser PUBLIC 
+    ${PROJECT_SOURCE_DIR}/include/argument_parser)
+
+##########################
+# Point Cloud to Mesh
+##########################
 add_executable(pointCloudToMesh src/main.cpp )
 
 target_include_directories(pointCloudToMesh PUBLIC
@@ -63,6 +79,6 @@ target_include_directories(pointCloudToMesh PRIVATE ${PCL_INSTALLATION_FOLDER}/i
 target_link_directories(pointCloudToMesh PRIVATE 
     ${PCL_INSTALLATION_FOLDER}/lib
 )
-target_link_libraries(pointCloudToMesh PRIVATE ${PCL_TARGETS})
-add_dependencies(pointCloudToMesh pcl)
+target_link_libraries(pointCloudToMesh PRIVATE ${PCL_TARGETS} argument_parser)
+add_dependencies(pointCloudToMesh pcl argument_parser)
 
